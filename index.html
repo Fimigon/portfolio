@@ -1997,6 +1997,30 @@
 
             const GAMES = [
                {
+                  placeId: 98334466377552,
+                  name: "PAWNED",
+                  desc: "A co-op pawn shop game. Run the counter with your friends and turn junk into profit.",
+                  roles: ["Co-Owner", "Project Manager", "Scripting", "Creative Design"],
+                  peakCCU: null,
+                  thumb: "https://tr.rbxcdn.com/180DAY-a36e9e2408f632902a5a6cc565d27c2c/768/432/Image/Webp/noFilter",
+               },
+               {
+                  placeId: 76107602060937,
+                  name: "Clean the Backyard",
+                  desc: "Restore abandoned, overgrown backyards with your friends. Mow, pressure wash, pull weeds and bring the garden back.",
+                  roles: ["Creative Design"],
+                  peakCCU: null,
+                  thumb: "https://tr.rbxcdn.com/180DAY-a28cf4fbc4554ae6b25f9f0a4f402571/768/432/Image/Webp/noFilter",
+               },
+               {
+                  placeId: 103376223028875,
+                  name: "Build a Hospital",
+                  desc: "Start with an empty lot, then build and manage your own hospital. Treat patients, hire staff and design every room.",
+                  roles: ["Creative Design"],
+                  peakCCU: null,
+                  thumb: "https://tr.rbxcdn.com/180DAY-902e5867e82252cd311594a252d58e12/768/432/Image/Webp/noFilter",
+               },
+               {
                   placeId: 126690911414483,
                   name: "TROLL OBBY",
                   desc: "An obby where nothing is what it seems. Logic goes out the window, so don't trust anything.",
@@ -2925,7 +2949,7 @@
                         visits: d.visits,
                         playing: d.playing,
                         favorites: d.favoritedCount,
-                        name: d.name ? d.name.trim() : g.name,
+                        name: d.name && !d.name.startsWith("[") ? d.name.trim() : g.name,
                      });
                });
                if (votes && votes.data)
