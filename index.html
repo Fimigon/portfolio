@@ -2001,7 +2001,7 @@
                   name: "Party Assassin",
                   desc: "Every guest at this party hides a crime. Take them out unseen, hide the evidence and escape before the police arrive.",
                   roles: ["Owner", "Scripting", "Creative Design"],
-                  peakCCU: null,
+                  peakCCU: 10971,
                   thumb: "https://tr.rbxcdn.com/180DAY-f789f1449f7662b2a084794360e24456/768/432/Image/Webp/noFilter",
                },
                {
@@ -2017,7 +2017,7 @@
                   name: "Clean the Backyard",
                   desc: "Restore abandoned, overgrown backyards with your friends. Mow, pressure wash, pull weeds and bring the garden back.",
                   roles: ["Creative Design"],
-                  peakCCU: null,
+                  peakCCU: 4592,
                   thumb: "https://tr.rbxcdn.com/180DAY-a28cf4fbc4554ae6b25f9f0a4f402571/768/432/Image/Webp/noFilter",
                },
                {
@@ -2025,7 +2025,7 @@
                   name: "Build a Hospital",
                   desc: "Start with an empty lot, then build and manage your own hospital. Treat patients, hire staff and design every room.",
                   roles: ["Creative Design"],
-                  peakCCU: null,
+                  peakCCU: 1223,
                   thumb: "https://tr.rbxcdn.com/180DAY-902e5867e82252cd311594a252d58e12/768/432/Image/Webp/noFilter",
                },
                {
@@ -2633,6 +2633,7 @@
                         down: s.down,
                         thumbLive: s.thumbLive || null,
                         name: s.name || g.name,
+                        peakCCU: Math.max(g.peakCCU || 0, s.peakCCU || 0) || null,
                      });
                });
             }
@@ -2659,11 +2660,12 @@
             const allRoles = () => [...new Set(games.flatMap((g) => g.roles))];
             const sortedGames = () =>
                [...games].sort((a, b) => (b.visits || 0) - (a.visits || 0));
-            const peakOf = (g) =>
-               g.peakCCU == null ? null : Math.max(g.peakCCU, g.playing || 0);
+            // Highest player count seen: the number in GAMES, raised by every sync
+            // and remembered in this browser (saveSnapshot).
+            const higherPeak = (g, n) => Math.max(g.peakCCU || 0, n || 0) || null;
             function totals() {
                const known = games.filter((g) => g.visits != null);
-               const peaks = games.map(peakOf).filter((p) => p != null);
+               const peaks = games.map((g) => g.peakCCU).filter((p) => p != null);
                return {
                   visits: known.length
                      ? known.reduce((s, g) => s + g.visits, 0)
@@ -2745,7 +2747,7 @@
                      );
                   countTo(set("visits"), g.visits);
                   countTo(set("playing"), g.playing, fmtFull, 900);
-                  countTo(set("peak"), peakOf(g));
+                  countTo(set("peak"), g.peakCCU);
                   countTo(set("favorites"), g.favorites);
                   const votes = (g.up || 0) + (g.down || 0);
                   set("rating").textContent = votes
@@ -2956,6 +2958,7 @@
                      Object.assign(g, {
                         visits: d.visits,
                         playing: d.playing,
+                        peakCCU: higherPeak(g, d.playing),
                         favorites: d.favoritedCount,
                         name: d.name && !d.name.startsWith("[") ? d.name.trim() : g.name,
                      });
@@ -3001,6 +3004,7 @@
                      (out.games[g.placeId] = {
                         visits: g.visits,
                         playing: g.playing,
+                        peakCCU: g.peakCCU,
                         favorites: g.favorites,
                         up: g.up,
                         down: g.down,
