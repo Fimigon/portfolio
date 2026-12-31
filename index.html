@@ -1992,6 +1992,7 @@
 
             const CONFIG = {
                proxy: "https://collect.fimigon1.workers.dev/?url=",
+               peaks: "https://raw.githubusercontent.com/Fimigon/portfolio/stats/peaks.json",
                refreshSeconds: 60,
             };
 
@@ -2001,7 +2002,7 @@
                   name: "Party Assassin",
                   desc: "Every guest at this party hides a crime. Take them out unseen, hide the evidence and escape before the police arrive.",
                   roles: ["Owner", "Scripting", "Creative Design"],
-                  peakCCU: 10971,
+                  peakCCU: 41000,
                   thumb: "https://tr.rbxcdn.com/180DAY-f789f1449f7662b2a084794360e24456/768/432/Image/Webp/noFilter",
                },
                {
@@ -2017,7 +2018,7 @@
                   name: "Clean the Backyard",
                   desc: "Restore abandoned, overgrown backyards with your friends. Mow, pressure wash, pull weeds and bring the garden back.",
                   roles: ["Creative Design"],
-                  peakCCU: 4592,
+                  peakCCU: 9000,
                   thumb: "https://tr.rbxcdn.com/180DAY-a28cf4fbc4554ae6b25f9f0a4f402571/768/432/Image/Webp/noFilter",
                },
                {
@@ -2633,7 +2634,6 @@
                         down: s.down,
                         thumbLive: s.thumbLive || null,
                         name: s.name || g.name,
-                        peakCCU: Math.max(g.peakCCU || 0, s.peakCCU || 0) || null,
                      });
                });
             }
@@ -2660,8 +2660,8 @@
             const allRoles = () => [...new Set(games.flatMap((g) => g.roles))];
             const sortedGames = () =>
                [...games].sort((a, b) => (b.visits || 0) - (a.visits || 0));
-            // Highest player count seen: the number in GAMES, raised by every sync
-            // and remembered in this browser (saveSnapshot).
+            // Highest player count seen: the number in GAMES, raised by the shared
+            // peaks.json that .github/workflows/peaks.yml records for every visitor.
             const higherPeak = (g, n) => Math.max(g.peakCCU || 0, n || 0) || null;
             function totals() {
                const known = games.filter((g) => g.visits != null);
@@ -2943,12 +2943,17 @@
                   .map((g) => g.universeId);
                if (!ids.length) throw new Error("no universe ids");
                const q = ids.join(",");
-               const [info, votes] = await Promise.all([
+               const [info, votes, peaks] = await Promise.all([
                   rbx(`https://games.roblox.com/v1/games?universeIds=${q}`),
                   rbx(
                      `https://games.roblox.com/v1/games/votes?universeIds=${q}`,
                   ).catch(() => null),
+                  fetchJSON(CONFIG.peaks).catch(() => null),
                ]);
+               if (peaks)
+                  games.forEach((g) => {
+                     g.peakCCU = higherPeak(g, peaks[g.placeId]);
+                  });
                const byUni = Object.fromEntries(
                   games.map((g) => [g.universeId, g]),
                );
@@ -3004,7 +3009,6 @@
                      (out.games[g.placeId] = {
                         visits: g.visits,
                         playing: g.playing,
-                        peakCCU: g.peakCCU,
                         favorites: g.favorites,
                         up: g.up,
                         down: g.down,
